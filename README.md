@@ -1,69 +1,157 @@
+<div align="center">
+
+<img src="docs/images/tile.png" alt="Ripper" width="270">
+
 # Ripper
 
-A sample player for Akai MPC standalone hardware, by embymatthews. Version 1.2.1 is a test build.
+**Dig for samples on YouTube, grab them and chop them, all from the MPC's touchscreen.**
 
-## Download
+A sampler and slicer instrument plugin for Akai MPC standalone hardware, with a Chrome extension that turns YouTube
+into the MPC's crate.
 
-Get `ripper-<version>-mpc.zip` (the plugin) and `ripper-link-chrome-<version>.zip` (the Chrome extension) from the
-Releases page. Needs MPC OS 3.10.1 or later on a standalone MPC; it does not run on the MPC Sample.
+[![Release](https://img.shields.io/github/v/release/EMBYMATTHEWS/ripper-mpc?label=download&color=e8204f)](https://github.com/EMBYMATTHEWS/ripper-mpc/releases/latest)
+![Platform](https://img.shields.io/badge/runs%20on-MPC%20Live%20II%20%C2%B7%20X%20%C2%B7%20One%20%C2%B7%20Key-2a2a2d)
+![Language](https://img.shields.io/badge/C%2B%2B17-realtime%20audio-00599C)
+![Licence](https://img.shields.io/badge/licence-MIT-4a4950)
 
-## Use
+<img src="docs/images/sample-page.png" alt="Ripper's SAMPLE page on the MPC touchscreen: a waveform cut into 16 slices, slice pads and fine controls" width="820">
 
-1. Copy the plugin folder into `VST2 Plugins` at the top of a USB drive, SD card or internal drive.
-2. On the **same drive**, beside `VST2 Plugins`, make a folder named `Ripper Samples` and put WAV files in it.
-3. On the MPC (OS 3.10.1 or later), turn on Preferences > Enhancements (Beta) > Enable Enhancements and
-   External Plugin Support.
-4. Load Ripper on a track and choose a file with the arrows at the top of the SAMPLE page.
+</div>
 
-KEYS plays the sample at different pitches (note 60, C3, is the original). SLICE splits the part between S and E into 4, 8
-or 16 equal pieces, one per pad; a slice plays to its end, and starting one stops the last. If slice 1 is on the wrong
-pad, tap SET PAD 1 and hit the pad you want.
+## Why I made it
 
-CLEAR asks what to do: UNLOAD empties the pads and keeps the file; DELETE FILE erases it for good.
+I make beats on an MPC Live II, and most of my digging happens on YouTube. The old routine was: find a record on the
+laptop, rip it, convert it, copy it to a card, load it on the MPC, then trim and chop it by hand. By the time the
+sample was on the pads, the idea was half gone.
 
-"No samples" at the top of the page, with a plain tone from the pads, means the folder was not found or is empty.
+I wanted the MPC to be the place where digging happens: browse videos, hit play, grab the part I like, and have it on
+the pads and sliced within seconds, the way Ableton's Simpler works on a laptop. The MPC can't show video or run a web
+browser inside a plugin, so Ripper splits the job: YouTube plays in Chrome on the computer, and the MPC becomes its
+remote control, speaker and recorder over Wi-Fi.
 
-## YouTube page
+It's also the first of a set of MPC plugins I'm building, and the one that taught me how the hardware actually works.
 
-YouTube runs in Chrome on a computer on the same network; the MPC controls it, plays its sound and samples it.
-There is no video on the MPC: plugin screens can only show text, controls and fixed pictures.
+## What it does
 
-1. In Chrome, open `chrome://extensions`, turn on Developer mode, choose Load unpacked, pick `chrome-extension/`.
-2. On the MPC, open Ripper's YOUTUBE page and turn YouTube on. Status shows a 6-digit code.
-3. In Chrome, open a YouTube tab, search, click the Ripper Link icon, enter the code, and Connect.
-4. On the MPC: tap a video to open it. Tap GRAB when your part starts and again when it ends (60 s at most). The grab is
-   saved to `Ripper Samples` and selected on the SAMPLE page.
+<table>
+<tr>
+<td width="50%" valign="top">
 
-While YouTube is on, Ripper listens on port 7474 of the local network and refuses anyone without the code. The sound
-travels unencrypted. Only one Ripper at a time can use it. You are responsible for the rights to what you sample.
+### On the MPC
+- **Browse YouTube from the touchscreen.** The videos on your Chrome tab show up as a list; tap one to open it.
+- **Play, pause and seek** from the MPC, and hear YouTube through the MPC's outputs.
+- **GRAB** records what is playing (up to 60 s) straight to a WAV on the MPC, named after the video.
+- **KEYS mode**: play the sample chromatically across the pads.
+- **SLICE mode**: chop the region between S and E into 4, 8 or 16 slices, one per pad, with a waveform that shows
+  each slice. **SET PAD 1** moves the slices to whichever pad you hit.
+- **CLEAR** unloads a sample, or deletes its file to free up space.
 
-## Screen
+</td>
+<td width="50%" valign="top">
 
-`gen_skin.py` draws the two pages into `skins/`. Edit that file, not the output.
+<img src="docs/images/youtube-page.png" alt="Ripper's YOUTUBE page: a tappable list of videos, now playing, play/pause, seek bar and a large GRAB button" width="100%">
 
-## Building
+<img src="docs/images/clear-dialog.png" alt="The CLEAR dialog over the waveform: Unload, Cancel, Delete file" width="100%">
 
-Ripper is built with the [MPC Plugin SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk) (MIT). Clone
-the SDK, put this repository at `plugins/Ripper` inside it, and from the SDK folder run `python tools/build.py
-plugins/Ripper`.
+</td>
+</tr>
+</table>
 
-## Tests
+### In Chrome
 
-`tests/test_ripper.cpp` (sample playback) and `tests/link_test.mjs` with `tests/fake_mpc.cpp` (the YouTube path with a
-mock YouTube page); each file's first lines say how to run it.
+<img align="right" src="docs/images/chrome-popup.png" alt="The Ripper Link popup: MPC address, pairing code and Connect this tab" width="220">
 
-## Limits
+**Ripper Link** captures the YouTube tab's sound and streams it to the MPC, sends the MPC the list of videos on the
+page, and carries out the MPC's play, seek and open commands. You pair it once with a 6-digit code shown on the MPC.
 
+<br clear="right">
 
-- WAV only (8/16/24/32-bit or float). The first 128 files, in alphabetical order; subfolders are ignored.
-- Only the first 24 MB of a file is loaded: about 2 minutes of 16-bit stereo at 44.1 kHz.
-- New files appear the next time the plugin is loaded.
-- Projects store the file's name, not its audio. Keep the file, or the plugin shows "File missing".
-- Pitch and speed change together. 8 voices. No looping, filter or envelope controls yet.
-- CPU use on MPC hardware has not been measured.
-- Does not run on the MPC Sample (it loads effects only).
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Computer
+    YT["YouTube tab"] -- "page script:<br>video list, play state" --> EXT["Ripper Link<br>(Chrome extension)"]
+    YT -- "tab audio<br>(tabCapture + AudioWorklet)" --> EXT
+  end
+  subgraph MPC["MPC Live II"]
+    NET["Network thread<br>HTTP server, port 7474"] --> RING["Ring buffer<br>300 ms prebuffer"]
+    RING --> AUDIO["Audio thread<br>8 voices, slicing"]
+    NET -- "titles, position" --> UI["Touchscreen"]
+    UI -- "tap, play, grab" --> NET
+    DISK["Loader thread<br>WAV files, waveform"] --> AUDIO
+  end
+  EXT -- "16-bit stereo audio + page info<br>(Wi-Fi, code-protected)" --> NET
+  NET -- "commands in each reply" --> EXT
+```
+
+- **Realtime-safe audio.** The audio thread never allocates, locks or touches the disk. Samples are loaded on a
+  worker thread and handed over with atomics; network audio arrives through a lock-free ring buffer.
+- **One protocol, two directions.** Each audio chunk the extension sends is answered with the MPC's latest commands
+  (play, seek, open a video), so control needs no second connection.
+- **A touchscreen drawn from code.** The MPC can only show fixed pictures bound to parameters, so the waveform is 64
+  film-strip bars driven by parameters, and `gen_skin.py` draws every button and page.
+- **Built for slow ARM hardware.** Cross-compiled for 32- and 64-bit ARM with Zig; about 0.05 % of a desktop core per
+  block in the simulator.
+
+## Tested
+
+| Test | What it covers |
+|---|---|
+| `tests/test_ripper.cpp` | Playback, slicing, pad learn, clear and delete, waveform data; run under AddressSanitizer, UBSan and ThreadSanitizer |
+| `tests/link_test.mjs` + `tests/fake_mpc.cpp` | End to end in real Chromium: pairing, wrong codes, video list, tapping a video, play, seek, grabbing a WAV, dropouts, reconnecting (24 checks) |
+| SDK host simulator | Loads the plugin as the MPC does and checks timing, state and parameters |
+
+## Install
+
+1. Download `ripper-<version>-mpc.zip` and `ripper-link-chrome-<version>.zip` from
+   [Releases](https://github.com/EMBYMATTHEWS/ripper-mpc/releases/latest).
+2. Unzip the plugin into a `VST2 Plugins` folder at the top of an MPC drive. Beside it, make a folder named
+   `Ripper Samples` for your WAVs.
+3. On the MPC (OS 3.10.1 or later), turn on **Preferences > Enhancements (Beta) > Enable Enhancements and External
+   Plugin Support**.
+4. In Chrome, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the unzipped
+   extension. In its **Details**, set **Site access** to **On all sites**.
+5. On the MPC, load Ripper on a track, open the **YOUTUBE** page and tap **TURN ON**. In Chrome, open YouTube, click
+   Ripper Link, enter the code and press **Connect this tab**.
+
+Runs on standalone MPCs (Live, Live II, X, One, Key 37/61, Force and newer). It does not run on the MPC Sample.
+
+<details>
+<summary><b>Build it yourself</b></summary>
+
+Ripper is built with the [MPC Plugin SDK](https://github.com/inmusic-software/mpc-plugin-builder-sdk) (MIT). Clone the
+SDK, put this repository at `plugins/Ripper` inside it, and from the SDK folder run:
+
+```bash
+python tools/build.py plugins/Ripper
+```
+
+After changing the screen design, run `python plugins/Ripper/gen_skin.py` first. Each test file's first lines say how
+to run it.
+
+</details>
+
+<details>
+<summary><b>Limits</b></summary>
+
+- WAV only (8/16/24/32-bit or float); the first 128 files in `Ripper Samples`, in alphabetical order.
+- Files up to 24 MB (about 2 minutes of 16-bit stereo at 44.1 kHz). Grabs are up to 60 s.
+- Slices are equal lengths; there is no transient detection yet. Pitch and speed change together.
+- Projects store the sample's file name, not its audio, so keep the file.
+- The audio stream is unencrypted and meant for a home network; only one Ripper can use the link at a time.
+- No looping, filter or envelope yet. CPU use on the MPC itself hasn't been measured.
+
+You are responsible for having the rights to anything you sample.
+
+</details>
+
+## How it was built
+
+Designed and tested by me on my own MPC Live II, written with [Claude Code](https://claude.com/claude-code) as an AI
+pair programmer, on top of inMusic's open-source MPC Plugin SDK.
 
 ## Licence
 
-MIT, see `LICENSE`. "MPC" is a trademark of inMusic Brands, Inc.; this is an independent plugin, not made or supported
-by inMusic.
+MIT, see [LICENSE](LICENSE). "MPC" is a trademark of inMusic Brands, Inc.; Ripper is an independent project, not made
+or supported by inMusic. YouTube is a trademark of Google LLC.
