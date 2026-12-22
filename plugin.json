@@ -1,0 +1,18 @@
+{
+  "name": "Ripper",
+  "manufacturer": "embymatthews",
+  "version": "1.2.1",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "E3m9",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Sampler",
+  "file32": "VST/ripper-arm32.so",
+  "file64": "VST/ripper-arm64.so",
+  "description": "Plays your own WAV files from the pads or keys, with start, end and transpose, and samples YouTube from a linked Chrome tab.",
+  "author": "embymatthews",
+  "url": "",
+  "license": "MIT"
+}

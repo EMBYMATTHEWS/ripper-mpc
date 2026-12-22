@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Ripper Link",
+  "version": "1.0.1",
+  "description": "Plays the YouTube tab through the Ripper plugin on your MPC, and lets the MPC control it.",
+  "minimum_chrome_version": "116",
+  "permissions": ["tabCapture", "offscreen", "storage", "activeTab"],
+  "host_permissions": ["https://www.youtube.com/*", "http://*.local/*", "http://127.0.0.1/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["https://www.youtube.com/*"], "js": ["content.js"] }],
+  "action": { "default_popup": "popup.html", "default_title": "Ripper Link" }
+}
