@@ -58,6 +58,11 @@ const connect = (code) => sw.evaluate(async (code) => {
 const link = () => sw.evaluate(async () => (await chrome.storage.session.get("link")).link);
 await connect(code === "000000" ? "111111" : "000000"); await sleep(2500);
 check(/Wrong code/.test((await link()).status), "extension reports a wrong code", await link());
+// Put a second page script in, as Connect does for a tab without one: it must not break the first.
+await sw.evaluate(async () => { const [tab] = await chrome.tabs.query({ url: "https://www.youtube.com/*" });
+  await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] }); });
+check(await sw.evaluate(async () => { const [tab] = await chrome.tabs.query({ url: "https://www.youtube.com/*" });
+  return chrome.tabs.sendMessage(tab.id, { ping: true }); }) === true, "the page script answers");
 await connect(code);
 check(await until(`text ${P.status}`, (t) => t === "Connected") === "Connected", "connects", await link());
 

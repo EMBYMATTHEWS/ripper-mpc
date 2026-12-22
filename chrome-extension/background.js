@@ -15,8 +15,16 @@ async function stop(status) {
   await setLink({ status, running: false });
 }
 
+// A tab that was open before the extension was added or reloaded, or a site Chrome only lets it into on click,
+// has no page script: then the MPC's video list and buttons do nothing. Put one in if it does not answer.
+async function ensurePageScript(tabId) {
+  const alive = await chrome.tabs.sendMessage(tabId, { ping: true }).catch(() => false);
+  if (!alive) await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] }).catch(() => {});
+}
+
 async function start(m) {
   await stop("Connecting…");
+  await ensurePageScript(m.tabId);
   await chrome.offscreen.createDocument({
     url: "offscreen.html", reasons: ["USER_MEDIA"], justification: "Send the tab's sound to the MPC",
   });
