@@ -33,11 +33,8 @@ It's also the first of a set of MPC plugins I'm building, and the one that taugh
 
 ## What it does
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
 ### On the MPC
+
 - **Browse YouTube from the touchscreen.** The videos on your Chrome tab show up as a list; tap one to open it.
 - **Play, pause and seek** from the MPC, and hear YouTube through the MPC's outputs.
 - **GRAB** records what is playing (up to 60 s) straight to a WAV on the MPC, named after the video.
@@ -46,16 +43,11 @@ It's also the first of a set of MPC plugins I'm building, and the one that taugh
   each slice. **SET PAD 1** moves the slices to whichever pad you hit.
 - **CLEAR** unloads a sample, or deletes its file to free up space.
 
-</td>
-<td width="50%" valign="top">
-
-<img src="docs/images/youtube-page.png" alt="Ripper's YOUTUBE page: a tappable list of videos, now playing, play/pause, seek bar and a large GRAB button" width="100%">
-
-<img src="docs/images/clear-dialog.png" alt="The CLEAR dialog over the waveform: Unload, Cancel, Delete file" width="100%">
-
-</td>
-</tr>
-</table>
+<p align="center">
+  <img src="docs/images/youtube-page.png" alt="Ripper's YOUTUBE page: a tappable list of videos, now playing, play/pause, seek bar and a large GRAB button" width="49%">
+  <img src="docs/images/clear-dialog.png" alt="The CLEAR dialog over the waveform: Unload, Cancel, Delete file" width="49%">
+</p>
+<p align="center"><sub>The YOUTUBE page, and CLEAR asking what to do. Screens rendered with the SDK's preview tool.</sub></p>
 
 ### In Chrome
 
@@ -69,7 +61,7 @@ page, and carries out the MPC's play, seek and open commands. You pair it once w
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph Computer
     YT["YouTube tab"] -- "page script:<br>video list, play state" --> EXT["Ripper Link<br>(Chrome extension)"]
     YT -- "tab audio<br>(tabCapture + AudioWorklet)" --> EXT
